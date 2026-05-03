@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77.0", "setuptools-scm>=8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hush-am-sdk"
+dynamic = ["version"]
+description = "Python SDK for Hush secret access via SPIFFE mTLS"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Hush Security", email = "support@hush.security" },
+]
+keywords = ["hush", "secrets", "spiffe", "mtls", "sdk", "access-manager"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "spiffe>=0.2.0",
+    "spiffe-tls>=0.3.1",
+    "httpx>=0.27.0",
+    "cryptography>=41.0",
+    "pyOpenSSL>=23.0",
+]
+
+[project.urls]
+Homepage = "https://hush.security"
+Repository = "https://github.com/hushsecurity/hush-am-sdk-python"
+Issues = "https://github.com/hushsecurity/hush-am-sdk-python/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pylint>=4.0.4",
+    "ruff>=0.15.0",
+    "build>=1.0",
+    "twine>=5.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools_scm]
+version_file = "src/hush/_version.py"
+fallback_version = "0.0.0"
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint.isort]
+no-lines-before = [
+    "future",
+    "standard-library",
+    "third-party",
+    "first-party",
+    "local-folder",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

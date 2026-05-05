@@ -21,6 +21,20 @@ from hush.exceptions import (
 
 LOG = logging.getLogger(__name__)
 
+
+class _SuppressSpiffeCancelledFilter(logging.Filter):
+    """Drop pyspiffe's "X509 Source Error: ... CANCELLED" log emitted when
+    the Workload API stream is cancelled during normal source shutdown."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = record.getMessage()
+        return not ("X509 Source Error" in msg and "CANCELLED" in msg)
+
+
+logging.getLogger("spiffe.workloadapi.x509_source").addFilter(
+    _SuppressSpiffeCancelledFilter()
+)
+
 # Path component of the simba server's SPIFFE ID, mirroring the Go SDK
 # (mufasa/internal/simba/options.go:ServerSpiffeID).
 SERVER_SPIFFE_PATH = "/hush/simba/server"

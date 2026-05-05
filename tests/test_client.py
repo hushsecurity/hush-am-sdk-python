@@ -147,7 +147,9 @@ class TestErrorMapping:
             client.get_secret("db")
 
     def test_500_raises_server_error(self, client):
-        _stub_get(client, _err_response(500, "secret incomplete: item missing from ACR"))
+        _stub_get(
+            client, _err_response(500, "secret incomplete: item missing from ACR")
+        )
         with pytest.raises(HushServerError) as exc:
             client.get_secret("db")
         assert exc.value.status_code == 500
@@ -177,9 +179,7 @@ class TestSpiffeErrorWrapping:
         monkeypatch.setenv(
             "_HUSH_INJECTOR_SPIRE_AGENT_SOCKET_PATH", "unix:///nonexistent.sock"
         )
-        with patch(
-            "hush.client.X509Source", side_effect=RuntimeError("no socket")
-        ):
+        with patch("hush.client.X509Source", side_effect=RuntimeError("no socket")):
             with pytest.raises(HushSpiffeError, match="no socket"):
                 HushClient()
 

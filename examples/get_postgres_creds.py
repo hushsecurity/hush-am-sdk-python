@@ -11,7 +11,6 @@ Usage:
 """
 
 import sys
-
 from hush import HushClient, HushError
 
 

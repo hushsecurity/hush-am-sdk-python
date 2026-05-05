@@ -113,3 +113,20 @@ To try it out without standing up your own infrastructure, deploy as a
 workload modeled on `goat-apps/apps/hush-agent-demo/k8s/deployment.yaml` —
 the same admission-controller annotations, with the container running this
 script.
+
+## Build & publish
+
+The `build` and `publish` Makefile targets produce a wheel and upload it to
+public PyPI:
+
+```bash
+# Build sdist + wheel into dist/
+make build
+
+# Build, then publish to PyPI (requires PyPI credentials in ~/.pypirc
+# or TWINE_USERNAME / TWINE_PASSWORD env vars)
+make publish
+```
+
+CI publishes automatically on `v*` tags via PyPI trusted publishing — see
+`.github/workflows/publish.yml`.

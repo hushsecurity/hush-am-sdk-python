@@ -25,9 +25,17 @@ format: .venv
 test: .venv
 	@.venv/bin/pytest -q
 
+.PHONY: build
+build: .venv
+	@rm -rf dist
+	@.venv/bin/python -m build
+
+.PHONY: publish
+publish: build
+	@.venv/bin/twine upload dist/*
 
 .PHONY: clean
 clean:
-	@rm -rf .venv build *.egg-info
+	@rm -rf .venv build dist *.egg-info
 	@find . -name "__pycache__" -type d -exec rm -rf {} +
 	@find . -name "*.pyc" -delete

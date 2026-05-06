@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+uv.lock
 *.egg-info/
 dist/
 src/hush/_version.py

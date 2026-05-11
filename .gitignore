@@ -4,4 +4,4 @@ __pycache__/
 uv.lock
 *.egg-info/
 dist/
-src/hush/_version.py
+src/husham/_version.py

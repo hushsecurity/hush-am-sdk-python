@@ -1,6 +1,6 @@
 import threading
-from hush.client import HEADER_POLICY_SNAPSHOT, HushClient
-from hush.exceptions import (
+from husham.client import HEADER_POLICY_SNAPSHOT, HushClient
+from husham.exceptions import (
     HushAuthError,
     HushBadRequestError,
     HushConfigError,

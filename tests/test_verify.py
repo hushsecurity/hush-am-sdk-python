@@ -1,4 +1,4 @@
-"""Tests for the SPIFFE chain-verification path in hush.client.
+"""Tests for the SPIFFE chain-verification path in husham.client.
 
 Builds certificates in-process with `cryptography`, converts to pyOpenSSL
 where the code under test expects pyOpenSSL X509 objects, and mocks the
@@ -13,7 +13,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 from OpenSSL import crypto
 from spiffe import SpiffeId
-from hush._spiffe_tls import (
+from husham._spiffe_tls import (
     _check_anchor,
     _check_chain_signatures,
     _check_leaf_spiffe_id,

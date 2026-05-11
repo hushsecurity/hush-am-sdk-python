@@ -20,6 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Initial Python SDK for the Hush Access Management service.
-- `hush.HushClient` for fetching short-lived secrets via SPIFFE workload identity.
-- Process-wide singleton accessor (`hush.get_client`) and module-level helpers (`hush.get_secret`, `hush.get_secret_field`).
+- `husham.HushClient` for fetching short-lived secrets via SPIFFE workload identity.
+- Process-wide singleton accessor (`husham.get_client`) and module-level helpers (`husham.get_secret`, `husham.get_secret_field`).
 - GitHub Actions for CI and PyPI publish.

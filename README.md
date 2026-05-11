@@ -14,7 +14,7 @@ All SDK errors derive from `HushError`. Catch the base class for a generic
 fallback, or the specific subclasses where the caller can do something useful:
 
 ```python
-from hush import HushClient, HushSecretNotFoundError, HushError
+from husham import HushClient, HushSecretNotFoundError, HushError
 
 try:
     with HushClient() as hush:
@@ -45,7 +45,7 @@ secret — it cannot run from your laptop because there is no local SPIRE agent.
 
 ```python
 import sys
-from hush import HushClient, HushError
+from husham import HushClient, HushError
 
 
 def main() -> int:
@@ -85,7 +85,7 @@ Module-level convenience helpers backed by a singleton client are also available
 so you don't need to manage a `HushClient` instance yourself:
 
 ```python
-from hush import get_secret, get_secret_field
+from husham import get_secret, get_secret_field
 
 creds = get_secret("secret_name")
 password = get_secret_field("secret_name", "password")

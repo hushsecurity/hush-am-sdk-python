@@ -1,8 +1,8 @@
 from unittest.mock import MagicMock, patch
 import httpx
 import pytest
-from hush.client import HEADER_POLICY_SNAPSHOT, HushClient
-from hush.exceptions import (
+from husham.client import HEADER_POLICY_SNAPSHOT, HushClient
+from husham.exceptions import (
     HushAuthError,
     HushBadRequestError,
     HushFieldNotFoundError,
@@ -29,9 +29,9 @@ def mock_env(monkeypatch):
     # Construction is now eager: stub out the SPIRE/SSL/HTTP wiring so
     # HushClient() doesn't try to reach a real workload API socket.
     with (
-        patch("hush.client.X509Source"),
-        patch("hush.client._AuthorizingSpiffeSSLContext"),
-        patch("hush.client.httpx.Client"),
+        patch("husham.client.X509Source"),
+        patch("husham.client._AuthorizingSpiffeSSLContext"),
+        patch("husham.client.httpx.Client"),
     ):
         yield
 
@@ -179,7 +179,7 @@ class TestSpiffeErrorWrapping:
         monkeypatch.setenv(
             "_HUSH_INJECTOR_SPIRE_AGENT_SOCKET_PATH", "unix:///nonexistent.sock"
         )
-        with patch("hush.client.X509Source", side_effect=RuntimeError("no socket")):
+        with patch("husham.client.X509Source", side_effect=RuntimeError("no socket")):
             with pytest.raises(HushSpiffeError, match="no socket"):
                 HushClient()
 
@@ -216,9 +216,9 @@ class TestCleanup:
         http_instance = MagicMock()
         src_instance = MagicMock()
         with (
-            patch("hush.client.X509Source", return_value=src_instance),
-            patch("hush.client._AuthorizingSpiffeSSLContext"),
-            patch("hush.client.httpx.Client", return_value=http_instance),
+            patch("husham.client.X509Source", return_value=src_instance),
+            patch("husham.client._AuthorizingSpiffeSSLContext"),
+            patch("husham.client.httpx.Client", return_value=http_instance),
         ):
             with HushClient() as c:
                 assert c is not None
@@ -229,9 +229,9 @@ class TestCleanup:
         http_instance = MagicMock()
         src_instance = MagicMock()
         with (
-            patch("hush.client.X509Source", return_value=src_instance),
-            patch("hush.client._AuthorizingSpiffeSSLContext"),
-            patch("hush.client.httpx.Client", return_value=http_instance),
+            patch("husham.client.X509Source", return_value=src_instance),
+            patch("husham.client._AuthorizingSpiffeSSLContext"),
+            patch("husham.client.httpx.Client", return_value=http_instance),
         ):
             c = HushClient()
             c.cleanup()
@@ -242,9 +242,9 @@ class TestCleanup:
         http_instance = MagicMock()
         src_instance = MagicMock()
         with (
-            patch("hush.client.X509Source", return_value=src_instance),
-            patch("hush.client._AuthorizingSpiffeSSLContext"),
-            patch("hush.client.httpx.Client", return_value=http_instance),
+            patch("husham.client.X509Source", return_value=src_instance),
+            patch("husham.client._AuthorizingSpiffeSSLContext"),
+            patch("husham.client.httpx.Client", return_value=http_instance),
         ):
             c = HushClient()
             c.cleanup()
@@ -255,16 +255,16 @@ class TestCleanup:
 
 class TestEagerConstruction:
     def test_x509_source_created_at_init(self, mock_env):
-        with patch("hush.client.X509Source") as src_cls:
+        with patch("husham.client.X509Source") as src_cls:
             HushClient()
         src_cls.assert_called_once()
 
     def test_x509_source_closed_if_ssl_ctx_fails(self, mock_env):
         src_instance = MagicMock()
         with (
-            patch("hush.client.X509Source", return_value=src_instance),
+            patch("husham.client.X509Source", return_value=src_instance),
             patch(
-                "hush.client._AuthorizingSpiffeSSLContext",
+                "husham.client._AuthorizingSpiffeSSLContext",
                 side_effect=RuntimeError("boom"),
             ),
         ):

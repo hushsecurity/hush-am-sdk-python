@@ -7,8 +7,8 @@ import weakref
 import httpx
 from spiffe import SpiffeId
 from spiffe.workloadapi.x509_source import X509Source
-from hush._spiffe_tls import _AuthorizingSpiffeSSLContext
-from hush.exceptions import (
+from husham._spiffe_tls import _AuthorizingSpiffeSSLContext
+from husham.exceptions import (
     HushAuthError,
     HushBadRequestError,
     HushConfigError,

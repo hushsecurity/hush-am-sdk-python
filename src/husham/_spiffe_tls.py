@@ -53,7 +53,17 @@ class _AuthorizingSpiffeSSLContext(SpiffeSSLContext):
             SSL.VERIFY_PEER | SSL.VERIFY_FAIL_IF_NO_PEER_CERT,
             _spiffe_verify_callback(self._x509_source, self._server_spiffe_id),
         )
+        # Bake ALPN here so the no-op override of set_alpn_protocols below is
+        # semantically equivalent to letting the caller set it.
+        ctx.set_alpn_protos([b"http/1.1"])
         return ctx
+
+    def set_alpn_protocols(self, protocols) -> None:
+        # No-op: ALPN is baked into the ctx in _build_ctx. httpcore calls this
+        # on every new TCP connection (httpcore/_sync/connection.py); the parent
+        # forwards to pyOpenSSL's set_alpn_protos, which raises after the ctx
+        # has produced an SSL.Connection ("Context has already been used...").
+        return None
 
     def _rebuild_ctx(self) -> None:
         # On rotation, build a fresh SSL.Context and atomically swap instead

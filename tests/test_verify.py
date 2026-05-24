@@ -11,9 +11,10 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
-from OpenSSL import crypto
+from OpenSSL import SSL, crypto
 from spiffe import SpiffeId
 from husham._spiffe_tls import (
+    _AuthorizingSpiffeSSLContext,
     _check_anchor,
     _check_chain_signatures,
     _check_leaf_spiffe_id,
@@ -288,3 +289,69 @@ class TestCheckAnchor:
         unrelated_ca, _ = _make_ca("unrelated")
         src = _mock_source([unrelated_ca])
         assert _check_anchor(ca, src, TRUST_DOMAIN) is False
+
+
+def _mock_x509_source_with_svid():
+    ca, ca_key = _make_ca()
+    leaf_key = ec.generate_private_key(ec.SECP256R1())
+    leaf = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "leaf")]))
+        .issuer_name(ca.subject)
+        .public_key(leaf_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(_now() - datetime.timedelta(minutes=5))
+        .not_valid_after(_now() + datetime.timedelta(hours=1))
+        .add_extension(
+            x509.SubjectAlternativeName(
+                [x509.UniformResourceIdentifier(str(SERVER_SPIFFE_ID))]
+            ),
+            critical=True,
+        )
+        .sign(ca_key, hashes.SHA256())
+    )
+    svid = MagicMock()
+    svid.leaf = leaf
+    svid.private_key = leaf_key
+    svid.cert_chain = [leaf]
+    src = MagicMock()
+    src.svid = svid
+    return src
+
+
+class TestAlpnHandling:
+    """httpcore re-calls set_alpn_protocols on every new TCP connection
+    (httpcore/_sync/connection.py). The parent SpiffeSSLContext forwards to
+    pyOpenSSL's set_alpn_protos, which raises "Context has already been used
+    to create a Connection, it cannot be mutated again" after the first
+    SSL.Connection is built from the ctx. The override on
+    _AuthorizingSpiffeSSLContext bakes ALPN at build time and makes the
+    setter a no-op so long-running processes survive past the first request.
+    """
+
+    def test_set_alpn_protocols_is_noop_after_connection_used(self):
+        src = _mock_x509_source_with_svid()
+        ssl_ctx = _AuthorizingSpiffeSSLContext(src, SERVER_SPIFFE_ID)
+        # Flip the pyOpenSSL "used" flag, the same way wrap_socket does on
+        # the first request.
+        SSL.Connection(ssl_ctx._ctx, None)
+        # Second request: httpcore calls this again. Pre-fix, this raised.
+        ssl_ctx.set_alpn_protocols(["http/1.1"])
+
+    def test_alpn_baked_on_every_build(self, monkeypatch):
+        # Pins the invariant the no-op setter depends on: every freshly-built
+        # ctx (initial + each rotation) has ALPN applied inside _build_ctx.
+        calls = []
+        original = SSL.Context.set_alpn_protos
+
+        def spy(self, protos):
+            calls.append(protos)
+            return original(self, protos)
+
+        monkeypatch.setattr(SSL.Context, "set_alpn_protos", spy)
+
+        src = _mock_x509_source_with_svid()
+        ssl_ctx = _AuthorizingSpiffeSSLContext(src, SERVER_SPIFFE_ID)
+        assert calls == [[b"http/1.1"]]
+        ssl_ctx._rebuild_ctx()
+        assert calls == [[b"http/1.1"], [b"http/1.1"]]

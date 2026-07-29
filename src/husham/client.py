@@ -188,7 +188,7 @@ class HushClient:
     def cleanup(self) -> None:
         self._finalizer()
 
-    def __enter__(self) -> HushClient:
+    def __enter__(self) -> HushClient:  # noqa: PYI034
         return self
 
     def __exit__(self, *args: object) -> None:

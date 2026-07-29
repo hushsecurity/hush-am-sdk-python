@@ -54,7 +54,7 @@ def _server_spiffe_id(trust_domain: str) -> SpiffeId:
 
 
 def _server_url(address: str) -> str:
-    if address.startswith("http://") or address.startswith("https://"):
+    if address.startswith(("http://", "https://")):
         return address.rstrip("/")
     return f"https://{address}".rstrip("/")
 

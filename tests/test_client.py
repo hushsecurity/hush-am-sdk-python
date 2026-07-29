@@ -179,9 +179,11 @@ class TestSpiffeErrorWrapping:
         monkeypatch.setenv(
             "_HUSH_INJECTOR_SPIRE_AGENT_SOCKET_PATH", "unix:///nonexistent.sock"
         )
-        with patch("husham.client.X509Source", side_effect=RuntimeError("no socket")):
-            with pytest.raises(HushSpiffeError, match="no socket"):
-                HushClient()
+        with (
+            patch("husham.client.X509Source", side_effect=RuntimeError("no socket")),
+            pytest.raises(HushSpiffeError, match="no socket"),
+        ):
+            HushClient()
 
 
 class TestTrustDomain:
@@ -267,7 +269,7 @@ class TestEagerConstruction:
                 "husham.client._AuthorizingSpiffeSSLContext",
                 side_effect=RuntimeError("boom"),
             ),
+            pytest.raises(HushSpiffeError, match="boom"),
         ):
-            with pytest.raises(HushSpiffeError, match="boom"):
-                HushClient()
+            HushClient()
         src_instance.close.assert_called_once()

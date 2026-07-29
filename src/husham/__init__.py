@@ -13,17 +13,17 @@ from husham.exceptions import (
 )
 
 __all__ = [
-    "HushClient",
     "HEADER_POLICY_SNAPSHOT",
-    "HushError",
-    "HushConfigError",
-    "HushSpiffeError",
     "HushAuthError",
-    "HushNetworkError",
     "HushBadRequestError",
-    "HushSecretNotFoundError",
+    "HushClient",
+    "HushConfigError",
+    "HushError",
     "HushFieldNotFoundError",
+    "HushNetworkError",
+    "HushSecretNotFoundError",
     "HushServerError",
+    "HushSpiffeError",
     "get_client",
     "get_secret",
     "get_secret_field",

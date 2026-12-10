@@ -7,6 +7,9 @@ on:
       - "**-ci"
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   Linear:
     name: Linear
@@ -67,12 +70,15 @@ jobs:
 
   Build:
     runs-on: ubuntu-latest
-    needs: Test
+    # The ruleset requires only Build. Linear runs only on pull requests.
+    needs: [Linear, Test]
     if: always()
     steps:
-      - name: Aggregate test results
+      - name: Aggregate results
         run: |
-          if [ "${{ needs.Test.result }}" != "success" ]; then
-            echo "test job result: ${{ needs.Test.result }}"
+          linear="${{ needs.Linear.result }}"
+          if [ "$linear" != "success" ] && [ "$linear" != "skipped" ] \
+            || [ "${{ needs.Test.result }}" != "success" ]; then
+            echo "linear: $linear, test: ${{ needs.Test.result }}"
             exit 1
           fi
